@@ -1,5 +1,17 @@
 // Keep the original reading modes; surface only reachable sections in the index.
 (() => {
+  if (window.self === window.top) {
+    const header = document.createElement('header');
+    const back = document.createElement('a');
+    header.className = 'case-study-back';
+    back.href = new URL('../index.html#work', document.currentScript.src).href;
+    back.textContent = '← Back to work';
+    back.setAttribute('aria-label', 'Close case study and return to work');
+    header.append(back);
+    document.body.classList.add('case-study--standalone');
+    document.body.prepend(header);
+  }
+
   const buttons = [...document.querySelectorAll('.cs-toggle-btn')];
   const index = document.querySelector('.cs-index');
   const links = [...document.querySelectorAll('.cs-index-item')];
@@ -22,4 +34,7 @@
     });
   }, { passive: true });
   refresh();
+  if (window.self !== window.top) {
+    window.parent.postMessage({ type: 'paux-case-study-ready' }, window.location.origin === 'null' ? '*' : window.location.origin);
+  }
 })();

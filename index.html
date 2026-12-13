@@ -4722,6 +4722,7 @@ html.is-in-hero .user-reaction-trigger { display: grid; }
   inset: 0;
   display: flex;
   width: 100vw;
+  height: 100vh;
   height: 100dvh;
   flex-direction: column;
   overflow: hidden;
@@ -4731,31 +4732,36 @@ html.is-in-hero .user-reaction-trigger { display: grid; }
   box-shadow: none;
   visibility: hidden;
   pointer-events: none;
-  transform-origin: top left;
-  transform: var(--work-panel-origin, translate3d(100vw, 0, 0));
-  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 420ms;
+  opacity: 0;
+  transition: opacity 180ms ease, visibility 0s 180ms;
 }
 body.work-panel-open {
   overflow: hidden;
 }
-.work-panel.is-preparing {
-  transition: none;
-}
 .work-panel.is-open {
   visibility: visible;
   pointer-events: auto;
-  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 1;
   transition-delay: 0s;
 }
 .work-panel-head {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 18px 22px;
+  padding: max(18px, env(safe-area-inset-top)) 22px 18px;
   border-bottom: 1px solid var(--border);
   background: rgba(255, 255, 255, 0.96);
+}
+#workPanel .work-panel-head {
+  color: #fff;
+  background-color: var(--work-panel-tone, var(--work-tone-1));
+  background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1.5px);
+  background-size: 15px 15px;
+  border-color: rgba(255, 255, 255, 0.25);
 }
 .work-panel-kicker {
   color: var(--accent);
@@ -4763,14 +4769,16 @@ body.work-panel-open {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+#workPanel .work-panel-kicker { color: #fff; }
 .work-panel-head h2 {
   margin: 3px 0 0;
-  font-size: 17px;
+  color: #fff;
+  font-size: 19px;
 }
 .work-panel-close {
   display: grid;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   flex-shrink: 0;
   place-items: center;
   border: 1px solid var(--border2);
@@ -4782,11 +4790,17 @@ body.work-panel-open {
   width: 16px;
   height: 16px;
 }
+#workPanel .work-panel-close {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.5);
+}
 .work-panel-content {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 .work-panel-hero {
   display: grid;
@@ -6638,19 +6652,16 @@ function initFigmaSections() {
   const backdrop = document.getElementById('workPanelBackdrop');
   const panel = document.getElementById('workPanel');
   const closeButton = document.getElementById('workPanelClose');
-  const panelContent = document.getElementById('workPanelContent');
   const panelFrame = document.getElementById('workPanelFrame');
   const panelHero = document.getElementById('workPanelHero');
   closeButton?.addEventListener('click', closeWorkPanel);
   backdrop?.addEventListener('click', closeWorkPanel);
   panelFrame?.addEventListener('load', () => {
     syncWorkPanelDetails();
-    if (panelFrame.getAttribute('src') === 'about:blank') return;
-    panelFrame.contentWindow?.addEventListener('scroll', () => {
-      if (panelFrame.contentWindow.scrollY > 0 && panelContent) {
-        panelContent.scrollTop = panelContent.scrollHeight - panelContent.clientHeight;
-      }
-    }, { passive: true });
+  });
+  window.addEventListener('message', (event) => {
+    if (event.source !== panelFrame?.contentWindow || event.origin !== window.location.origin) return;
+    if (event.data?.type === 'paux-case-study-ready') syncWorkPanelDetails();
   });
   panelHero?.addEventListener('click', (event) => {
     const button = event.target.closest('.cs-toggle-btn[data-view]');
@@ -6677,17 +6688,17 @@ function initFigmaSections() {
 let lastWorkTrigger = null;
 let workPanelLoadTimer;
 let workPanelCloseTimer;
+let workPanelFrameUrl = 'about:blank';
 const homeWorkPanelCards = [...document.querySelectorAll('#work .wcard[data-work-url]')];
 const homeAssetBase = new URL('.', document.baseURI);
-homeWorkPanelCards.forEach((card) => {
-  card.querySelectorAll('img[src]').forEach((image) => {
-    image.src = new URL(image.getAttribute('src'), homeAssetBase).href;
-  });
+document.querySelectorAll('img[src]').forEach((image) => {
+  image.src = new URL(image.getAttribute('src'), homeAssetBase).href;
 });
 function syncWorkPanelDetails() {
   const frame = document.getElementById('workPanelFrame');
   const hero = document.getElementById('workPanelHero');
-  if (!frame || !hero || frame.getAttribute('src') === 'about:blank') return;
+  if (!frame || !hero || workPanelFrameUrl === 'about:blank') return;
+  if (frame.contentDocument?.URL.split('#')[0] !== workPanelFrameUrl) return;
   const caseHero = frame.contentDocument?.querySelector('.cs-hero');
   const meta = caseHero?.querySelector('.cs-meta');
   const toggle = caseHero?.querySelector('.cs-view-toggle');
@@ -6695,6 +6706,7 @@ function syncWorkPanelDetails() {
     console.error('Unable to load the case study details in the overlay.');
     return;
   }
+  if (caseHero.style.display === 'none' && hero.querySelector('.work-panel-info')) return;
   const info = document.createElement('div');
   info.className = 'work-panel-info';
   info.append(meta.cloneNode(true), toggle.cloneNode(true));
@@ -6702,13 +6714,15 @@ function syncWorkPanelDetails() {
   hero.append(info);
   caseHero.style.display = 'none';
 }
-function setWorkPanelOrigin(panel, card) {
-  const rect = card.getBoundingClientRect();
-  const top = Math.max(0, Math.min(window.innerHeight, rect.top));
-  const left = Math.max(0, Math.min(window.innerWidth, rect.left));
-  const width = Math.max(1, Math.min(window.innerWidth, rect.right) - left);
-  const height = Math.max(1, Math.min(window.innerHeight, rect.bottom) - top);
-  panel.style.setProperty('--work-panel-origin', `translate3d(${left}px, ${top}px, 0) scale(${width / window.innerWidth}, ${height / window.innerHeight})`);
+function setHomeWorkPanelFrame(frame, url) {
+  if (workPanelFrameUrl === url) return;
+  workPanelFrameUrl = url;
+  try {
+    frame.contentWindow.location.replace(url);
+  } catch (error) {
+    console.warn('Unable to replace the case study frame location.', error);
+    frame.src = url;
+  }
 }
 function homeWorkCardForPath(pathname) {
   const match = pathname.match(/^\/work\/([^/]+)\/?$/);
@@ -6731,32 +6745,27 @@ function showHomeWorkPanel(card, trigger = card) {
   hero.querySelectorAll('img[src]').forEach((image) => {
     image.src = new URL(image.getAttribute('src'), homeAssetBase).href;
   });
-  hero.style.backgroundColor = `var(--work-tone-${homeWorkPanelCards.indexOf(card) + 1})`;
+  panel.style.setProperty('--work-panel-tone', `var(--work-tone-${homeWorkPanelCards.indexOf(card) + 1})`);
+  hero.style.backgroundColor = 'var(--work-panel-tone)';
   const sourceThumb = card.querySelector('.wthumb');
   const heroThumb = hero.querySelector('.wthumb');
   if (sourceThumb && heroThumb) heroThumb.style.backgroundImage = getComputedStyle(sourceThumb).backgroundImage;
   content.scrollTop = 0;
-  const frameUrl = window.location.protocol === 'file:'
-    ? new URL(card.dataset.workUrl.replace(/^\//, ''), window.location.href).href
-    : card.dataset.workUrl;
-  if (frame.getAttribute('src') === frameUrl && frame.contentDocument?.querySelector('.cs-hero')) {
+  const frameUrl = new URL(card.dataset.workUrl.replace(/^\//, ''), homeAssetBase).href;
+  if (workPanelFrameUrl === frameUrl && frame.contentDocument?.querySelector('.cs-hero')) {
     syncWorkPanelDetails();
-  } else if (frame.getAttribute('src') !== frameUrl) {
-    frame.src = 'about:blank';
+  } else if (workPanelFrameUrl !== frameUrl) {
+    setHomeWorkPanelFrame(frame, 'about:blank');
   }
-  panel.classList.add('is-preparing');
-  setWorkPanelOrigin(panel, card);
   backdrop.hidden = false;
   document.body.classList.add('work-panel-open');
   panel.setAttribute('aria-hidden', 'false');
-  panel.getBoundingClientRect();
-  panel.classList.remove('is-preparing');
   backdrop.classList.add('is-open');
   panel.classList.add('is-open');
-  document.getElementById('workPanelClose')?.focus();
-  if (frameUrl && frame.getAttribute('src') !== frameUrl) {
-    const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 420;
-    workPanelLoadTimer = window.setTimeout(() => { frame.src = frameUrl; }, delay);
+  document.getElementById('workPanelClose')?.focus({ preventScroll: true });
+  if (workPanelFrameUrl !== frameUrl) {
+    const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180;
+    workPanelLoadTimer = window.setTimeout(() => { setHomeWorkPanelFrame(frame, frameUrl); }, delay);
   }
 }
 function hideHomeWorkPanel() {
@@ -6764,17 +6773,15 @@ function hideHomeWorkPanel() {
   const backdrop = document.getElementById('workPanelBackdrop');
   const frame = document.getElementById('workPanelFrame');
   if (!panel || !backdrop || !frame || !panel.classList.contains('is-open')) return;
-  const card = homeWorkCardForPath(window.location.pathname) || (lastWorkTrigger instanceof HTMLElement ? lastWorkTrigger.closest('.wcard') : null);
-  if (card) setWorkPanelOrigin(panel, card);
   clearTimeout(workPanelLoadTimer);
   panel.classList.remove('is-open');
   backdrop.classList.remove('is-open');
   panel.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('work-panel-open');
-  const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 420;
+  const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180;
   workPanelCloseTimer = window.setTimeout(() => {
     if (!panel.classList.contains('is-open')) {
-      frame.src = 'about:blank';
+      setHomeWorkPanelFrame(frame, 'about:blank');
       backdrop.hidden = true;
     }
   }, delay);
