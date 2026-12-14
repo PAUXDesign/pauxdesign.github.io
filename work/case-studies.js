@@ -35,6 +35,12 @@
   }, { passive: true });
   refresh();
   if (window.self !== window.top) {
-    window.parent.postMessage({ type: 'paux-case-study-ready' }, window.location.origin === 'null' ? '*' : window.location.origin);
+    const parentOrigin = window.location.origin === 'null' ? '*' : window.location.origin;
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        window.parent.postMessage({ type: 'paux-case-study-close' }, parentOrigin);
+      }
+    });
+    window.parent.postMessage({ type: 'paux-case-study-ready' }, parentOrigin);
   }
 })();
