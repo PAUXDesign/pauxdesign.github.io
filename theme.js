@@ -3,7 +3,7 @@
   const storageKey = 'paux-color-theme';
   const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
   let preference = 'system';
-  let toggle;
+  const buttons = [];
   let status;
   let storageError = false;
 
@@ -18,15 +18,9 @@
   function applyTheme() {
     stylesheet.media = preference === 'dark' ? 'screen' :
       preference === 'light' ? 'not all' : '(prefers-color-scheme: dark)';
-    const activeTheme = preference === 'system' ? (systemTheme.matches ? 'dark' : 'light') : preference;
-    if (toggle) {
-      const dark = activeTheme === 'dark';
-      toggle.setAttribute('aria-checked', String(dark));
-      toggle.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
-      toggle.innerHTML = dark
-        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13A8.5 8.5 0 0 1 11 3.1a8.5 8.5 0 1 0 9.9 9.9Z"/></svg>'
-        : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>';
-    }
+    buttons.forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.theme === preference));
+    });
   }
 
   function setTheme(theme) {
@@ -50,20 +44,33 @@
 
     const control = document.createElement('div');
     control.className = 'theme-control';
-    toggle = document.createElement('button');
-    toggle.className = 'theme-toggle';
-    toggle.type = 'button';
-    toggle.setAttribute('role', 'switch');
-    toggle.setAttribute('aria-label', 'Dark mode');
-    toggle.addEventListener('click', () => {
-      setTheme(toggle.getAttribute('aria-checked') === 'true' ? 'light' : 'dark');
+    const options = document.createElement('div');
+    options.className = 'theme-options';
+    options.setAttribute('role', 'group');
+    options.setAttribute('aria-label', 'Color theme');
+
+    [
+      ['light', 'Light mode', '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>'],
+      ['dark', 'Dark mode', '<path d="M20.9 13A8.5 8.5 0 0 1 11 3.1a8.5 8.5 0 1 0 9.9 9.9Z"/>'],
+      ['system', 'System mode', '<rect x="3" y="4" width="18" height="13" rx="1"/><path d="M8 21h8m-4-4v4"/>']
+    ].forEach(([theme, label, icon]) => {
+      const button = document.createElement('button');
+      button.className = 'theme-toggle';
+      button.type = 'button';
+      button.dataset.theme = theme;
+      button.setAttribute('aria-label', label);
+      button.title = label;
+      button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>`;
+      button.addEventListener('click', () => setTheme(theme));
+      buttons.push(button);
+      options.appendChild(button);
     });
 
     status = document.createElement('span');
     status.className = 'theme-status';
     status.setAttribute('role', 'status');
     status.textContent = storageError ? 'Theme preference could not be saved.' : '';
-    control.append(toggle, status);
+    control.append(options, status);
     footer.appendChild(control);
     applyTheme();
   });
