@@ -3541,15 +3541,16 @@ body {
 }
 #work .work-featured > .wcard {
   position: relative;
-  border-radius: 18px;
-  border: 0;
-  box-shadow: none;
-  background-color: var(--work-tone);
-  background-image: radial-gradient(rgba(255, 255, 255, 0.18) 1px, transparent 1.5px);
-  background-size: 15px 15px;
+  display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   min-height: 280px;
+  border: 0;
+  border-radius: 18px;
+  background-color: var(--work-tone);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.18) 1px, transparent 1.5px);
+  background-size: 15px 15px;
+  box-shadow: none;
 }
 #work .work-featured > .wcard:first-child,
 #work .work-featured > .wcard:last-child {
@@ -3561,81 +3562,109 @@ body {
 #work .work-featured > .wcard:nth-child(3) { --work-tone: var(--work-tone-3); }
 #work .work-featured > .wcard:nth-child(4) { --work-tone: var(--work-tone-4); }
 #work .work-featured > .wcard:hover {
-  box-shadow: 0 14px 32px rgba(38, 30, 72, 0.16);
+  border-color: var(--border2);
+  box-shadow: 0 14px 32px rgba(38, 30, 72, 0.12);
+  transform: none;
 }
 #work .work-featured > .wcard:focus-visible {
-  outline: 3px solid var(--dark);
+  outline: 3px solid var(--accent);
   outline-offset: 4px;
 }
 #work .work-featured .wthumb {
   order: 0;
-  align-self: end;
+  align-self: stretch;
   width: 100%;
-  height: 80%;
+  height: 100%;
   min-height: 0;
   border: 0;
-  border-radius: 10px 0 0 0;
+  border-radius: 0;
   background-color: transparent;
-  background-size: cover;
-  background-position: left top;
+  background-size: 0 0;
   opacity: 1;
+  transform: none;
 }
 #work .work-featured .wthumb.t1,
 #work .work-featured .wthumb.t4 {
-  width: calc(100% - 24px);
-  border-radius: 10px 10px 10px 0;
+  background-size: 0 0;
 }
 #work .work-featured .wthumb.t1 { background-image: url('Public/Images/work-cards/enterprise.png'); }
 #work .work-featured .wthumb.t2,
 #work .work-featured .wthumb.t3 {
-  height: 100%;
-  border-radius: 0;
   background-image: none;
 }
+#work .work-featured .wthumb.t4 { background-image: url('Public/Images/rover.png'); }
+#work .work-featured .wthumb.t1::before,
+#work .work-featured .wthumb.t1::after,
+#work .work-featured .wthumb.t4::before,
+#work .work-featured .wthumb.t4::after {
+  content: '';
+  position: absolute;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 10px;
+  background-color: #fff;
+  background-size: cover;
+  background-position: top left;
+  box-shadow: 0 10px 24px rgba(20, 17, 40, 0.18);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#work .work-featured .wthumb.t1::before,
+#work .work-featured .wthumb.t4::before {
+  inset: 32px 16% 12px 8%;
+  background-image: inherit;
+  transform: rotate(-3deg);
+}
+#work .work-featured .wthumb.t1::after,
+#work .work-featured .wthumb.t4::after {
+  inset: 88px 5% 0 47%;
+  transform: rotate(4deg);
+}
+#work .work-featured .wthumb.t1::after { background-image: url('Public/Images/enterprise-dashboard-layers.png'); }
+#work .work-featured .wthumb.t4::after { background-image: url('Public/Images/rover-search.png'); }
 #work .work-featured .wthumb img {
   position: absolute;
   width: auto;
-  height: 90%;
-  max-width: 75%;
+  height: 82%;
+  max-width: 44%;
   object-fit: contain;
   object-position: bottom;
   filter: drop-shadow(0 8px 10px rgba(20, 17, 40, 0.25));
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 #work .work-featured .wthumb img:first-child {
-  left: 3%;
-  bottom: 0;
+  left: max(30px, 15%);
+  bottom: 8%;
   border-radius: 12px;
+  transform: rotate(-4deg);
 }
 #work .work-featured .wthumb img:last-child {
-  right: 0;
-  bottom: 0;
-  height: 96%;
+  left: auto;
+  right: max(30px, 15%);
+  bottom: 8%;
+  height: 82%;
+  transform: rotate(4deg);
 }
-#work .work-featured .wthumb.t2 img:first-child,
-#work .work-featured .wthumb.t3 img:first-child {
-  left: 50%;
-  transform: translateX(-75%);
+#work .work-featured .wcard:is(:hover, :focus-visible) .wthumb::before {
+  transform: translate(-6px, -10px) rotate(-5deg);
 }
-#work .work-featured .wthumb.t2 img:last-child,
-#work .work-featured .wthumb.t3 img:last-child {
-  left: 50%;
-  right: auto;
-  transform: translateX(-30%);
+#work .work-featured .wcard:is(:hover, :focus-visible) .wthumb::after {
+  transform: translate(6px, -14px) rotate(7deg);
 }
-#work .work-featured .wthumb.t4 { background-image: url('Public/Images/rover.png'); }
-#work .work-featured .wcard:hover .wthumb {
-  transform: scale(1.03);
-  transform-origin: bottom right;
+#work .work-featured .wcard:is(:hover, :focus-visible) .wthumb img:first-child {
+  transform: translate(-4px, -14px) rotate(-9deg);
+}
+#work .work-featured .wcard:is(:hover, :focus-visible) .wthumb img:last-child {
+  transform: translate(4px, -14px) rotate(9deg);
 }
 #work .work-featured .wcbody {
   position: relative;
   z-index: 1;
+  min-height: 0;
   padding: clamp(20px, 3vw, 36px);
   justify-content: center;
 }
 #work .work-featured .wc-tags {
   gap: 6px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 #work .work-featured .wc-tag,
 #work .work-featured .wc-tag.ac,
@@ -3659,8 +3688,6 @@ body {
   font-size: 14px;
   line-height: 1.6;
 }
-#work .work-featured > .wcard:first-child .wc-desc,
-#work .work-featured > .wcard:last-child .wc-desc { max-width: 24em; }
 @container (max-width: 620px) {
   #work .work-featured {
     grid-template-columns: minmax(0, 1fr);
@@ -3673,24 +3700,35 @@ body {
     grid-template-rows: auto auto;
     min-height: 0;
   }
-  #work .work-featured .wthumb,
-  #work .work-featured .wthumb.t2,
-  #work .work-featured .wthumb.t3 {
-    height: 190px;
-    border-radius: 0;
-  }
-  #work .work-featured .wthumb.t2,
-  #work .work-featured .wthumb.t3 { height: 230px; }
+  #work .work-featured .wthumb { height: 240px; }
   #work .work-featured .wthumb img:first-child {
     left: 50%;
-    transform: translateX(-75%);
+    transform: translateX(-82%) rotate(-4deg);
   }
   #work .work-featured .wthumb img:last-child {
     left: 50%;
     right: auto;
-    transform: translateX(-30%);
+    transform: translateX(-18%) rotate(4deg);
   }
-  #work .work-featured .wthumb img { filter: none; }
+  #work .work-featured .wcard:is(:hover, :focus-visible) .wthumb img:first-child {
+    transform: translateX(-90%) translateY(-14px) rotate(-9deg);
+  }
+  #work .work-featured .wcard:is(:hover, :focus-visible) .wthumb img:last-child {
+    transform: translateX(-10%) translateY(-14px) rotate(9deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #work .work-featured .wthumb img,
+  #work .work-featured .wthumb::before,
+  #work .work-featured .wthumb::after { transition: none; }
+  #work .work-featured .wcard:is(:hover, :focus-visible) .wthumb::before { transform: rotate(-3deg); }
+  #work .work-featured .wcard:is(:hover, :focus-visible) .wthumb::after { transform: rotate(4deg); }
+  #work .work-featured .wcard:is(:hover, :focus-visible) .wthumb img:first-child { transform: rotate(-4deg); }
+  #work .work-featured .wcard:is(:hover, :focus-visible) .wthumb img:last-child { transform: rotate(4deg); }
+  @container (max-width: 620px) {
+    #work .work-featured .wcard:is(:hover, :focus-visible) .wthumb img:first-child { transform: translateX(-82%) rotate(-4deg); }
+    #work .work-featured .wcard:is(:hover, :focus-visible) .wthumb img:last-child { transform: translateX(-18%) rotate(4deg); }
+  }
 }
 #playroom .playroom-heading {
   display: flex;
@@ -4714,7 +4752,8 @@ html.is-in-hero .user-reaction-trigger { display: grid; }
   visibility: hidden;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 180ms ease, visibility 0s 180ms;
+  transform: translateY(16px) scale(0.99);
+  transition: opacity 300ms ease, transform 300ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 300ms;
 }
 body.work-panel-open {
   overflow: hidden;
@@ -4723,6 +4762,7 @@ body.work-panel-open {
   visibility: visible;
   pointer-events: auto;
   opacity: 1;
+  transform: none;
   transition-delay: 0s;
 }
 .work-panel-head {
@@ -4790,6 +4830,29 @@ body.work-panel-open {
   position: absolute;
   z-index: 1;
   inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.work-panel-loading {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--work-panel-tone, var(--work-tone-1));
+  color: #fff;
+  font: 500 14px/1.5 var(--font-sans);
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 220ms ease, visibility 0s 220ms;
+}
+.work-panel-content.is-loading .work-panel-loading {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
 }
 .work-panel-frame {
   display: block;
@@ -4799,6 +4862,12 @@ body.work-panel-open {
   flex: 1 0 100%;
   border: 0;
   background: var(--bg);
+  opacity: 1;
+  transition: opacity 220ms ease;
+}
+.work-panel-content.is-loading .work-panel-frame {
+  opacity: 0;
+  pointer-events: none;
 }
 @media (hover: hover) and (pointer: fine) {
   html.has-paux-cursor.is-in-home #page-home,
@@ -5000,6 +5069,8 @@ body.work-panel-open {
   .paux-cursor,
   .work-panel,
   .work-panel-backdrop,
+  .work-panel-frame,
+  .work-panel-loading,
   .user-reaction-trigger,
   .user-reaction-icon,
   .user-reaction-tooltip {
@@ -5917,6 +5988,7 @@ body.work-panel-open {
   </div>
   <div class="work-panel-content" id="workPanelContent">
     <div class="work-panel-hero" id="workPanelHero"></div>
+    <div class="work-panel-loading" id="workPanelLoading" role="status">Loading case study...</div>
     <iframe class="work-panel-frame" id="workPanelFrame" title="Case study details" src="about:blank"></iframe>
   </div>
 </aside>
@@ -6539,13 +6611,17 @@ document.querySelectorAll('img[src]').forEach((image) => {
 function syncWorkPanelDetails() {
   const frame = document.getElementById('workPanelFrame');
   const hero = homeWorkPanelHero;
-  if (!frame || !hero || workPanelFrameUrl === 'about:blank') return;
+  const content = document.getElementById('workPanelContent');
+  const loading = document.getElementById('workPanelLoading');
+  if (!frame || !hero || !content || !loading || workPanelFrameUrl === 'about:blank') return;
   if (frame.contentDocument?.URL.split('#')[0] !== workPanelFrameUrl) return;
   const caseHero = frame.contentDocument?.querySelector('.cs-hero');
   const meta = caseHero?.querySelector('.cs-meta');
   const toggle = caseHero?.querySelector('.cs-view-toggle');
   if (!caseHero || !meta || !toggle) {
     console.error('Unable to load the case study details in the overlay.');
+    clearTimeout(workPanelLoadTimer);
+    loading.textContent = 'Unable to load the case study. Please try again.';
     return;
   }
   if (!hero.querySelector('.work-panel-info')) {
@@ -6558,6 +6634,9 @@ function syncWorkPanelDetails() {
   if (frame.contentDocument.body.firstElementChild !== hero) {
     frame.contentDocument.body.prepend(hero);
   }
+  clearTimeout(workPanelLoadTimer);
+  frame.inert = false;
+  content.classList.remove('is-loading');
 }
 function setHomeWorkPanelFrame(frame, url) {
   if (workPanelFrameUrl === url) return;
@@ -6580,8 +6659,9 @@ function showHomeWorkPanel(card, trigger = card) {
   const frame = document.getElementById('workPanelFrame');
   const heading = document.getElementById('workPanelTitle');
   const content = document.getElementById('workPanelContent');
+  const loading = document.getElementById('workPanelLoading');
   const hero = homeWorkPanelHero;
-  if (!panel || !backdrop || !frame || !heading || !content || !hero) return;
+  if (!panel || !backdrop || !frame || !heading || !content || !loading || !hero) return;
   clearTimeout(workPanelCloseTimer);
   clearTimeout(workPanelLoadTimer);
   lastWorkTrigger = trigger;
@@ -6598,22 +6678,26 @@ function showHomeWorkPanel(card, trigger = card) {
   const heroThumb = hero.querySelector('.wthumb');
   if (sourceThumb && heroThumb) heroThumb.style.backgroundImage = getComputedStyle(sourceThumb).backgroundImage;
   content.scrollTop = 0;
+  loading.textContent = 'Loading case study...';
+  content.classList.add('is-loading');
+  frame.inert = true;
   const frameUrl = new URL(card.dataset.workUrl.replace(/^\//, ''), homeAssetBase).href;
-  if (workPanelFrameUrl === frameUrl && frame.contentDocument?.querySelector('.cs-hero')) {
-    frame.contentWindow.scrollTo({ top: 0, behavior: 'instant' });
-    syncWorkPanelDetails();
-  } else if (workPanelFrameUrl !== frameUrl) {
-    setHomeWorkPanelFrame(frame, 'about:blank');
-  }
   backdrop.hidden = false;
   document.body.classList.add('work-panel-open');
   panel.setAttribute('aria-hidden', 'false');
   backdrop.classList.add('is-open');
   panel.classList.add('is-open');
   document.getElementById('workPanelClose')?.focus({ preventScroll: true });
-  if (workPanelFrameUrl !== frameUrl) {
-    const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180;
-    workPanelLoadTimer = window.setTimeout(() => { setHomeWorkPanelFrame(frame, frameUrl); }, delay);
+  if (workPanelFrameUrl === frameUrl && frame.contentDocument?.querySelector('.cs-hero')) {
+    frame.contentWindow.scrollTo({ top: 0, behavior: 'instant' });
+    syncWorkPanelDetails();
+  } else {
+    workPanelLoadTimer = window.setTimeout(() => {
+      console.error('Timed out loading the case study.');
+      loading.textContent = 'Unable to load the case study. Please try again.';
+    }, 15000);
+    if (workPanelFrameUrl === frameUrl) setHomeWorkPanelFrame(frame, 'about:blank');
+    setHomeWorkPanelFrame(frame, frameUrl);
   }
 }
 function hideHomeWorkPanel() {
@@ -6627,7 +6711,7 @@ function hideHomeWorkPanel() {
   backdrop.classList.remove('is-open');
   panel.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('work-panel-open');
-  const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180;
+  const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 300;
   workPanelCloseTimer = window.setTimeout(() => {
     if (!panel.classList.contains('is-open')) {
       content.insertBefore(homeWorkPanelHero, frame);
