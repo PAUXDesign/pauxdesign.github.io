@@ -4727,7 +4727,6 @@ html.is-in-hero .user-reaction-trigger { display: grid; }
   inset: 0;
   background: rgba(26, 22, 43, 0.34);
   opacity: 0;
-  transition: opacity 220ms ease;
 }
 .work-panel-backdrop[hidden] {
   display: none;
@@ -4752,8 +4751,6 @@ html.is-in-hero .user-reaction-trigger { display: grid; }
   visibility: hidden;
   pointer-events: none;
   opacity: 0;
-  transform: translateY(16px) scale(0.99);
-  transition: opacity 300ms ease, transform 300ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 300ms;
 }
 body.work-panel-open {
   overflow: hidden;
@@ -4762,8 +4759,6 @@ body.work-panel-open {
   visibility: visible;
   pointer-events: auto;
   opacity: 1;
-  transform: none;
-  transition-delay: 0s;
 }
 .work-panel-head {
   position: relative;
@@ -4847,12 +4842,10 @@ body.work-panel-open {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 220ms ease, visibility 0s 220ms;
 }
 .work-panel-content.is-loading .work-panel-loading {
   opacity: 1;
   visibility: visible;
-  transition-delay: 0s;
 }
 .work-panel-frame {
   display: block;
@@ -4863,7 +4856,6 @@ body.work-panel-open {
   border: 0;
   background: var(--bg);
   opacity: 1;
-  transition: opacity 220ms ease;
 }
 .work-panel-content.is-loading .work-panel-frame {
   opacity: 0;
@@ -6600,7 +6592,6 @@ function initFigmaSections() {
 
 let lastWorkTrigger = null;
 let workPanelLoadTimer;
-let workPanelCloseTimer;
 let workPanelFrameUrl = 'about:blank';
 const homeWorkPanelCards = [...document.querySelectorAll('#work .wcard[data-work-url]')];
 const homeWorkPanelHero = document.getElementById('workPanelHero');
@@ -6662,7 +6653,6 @@ function showHomeWorkPanel(card, trigger = card) {
   const loading = document.getElementById('workPanelLoading');
   const hero = homeWorkPanelHero;
   if (!panel || !backdrop || !frame || !heading || !content || !loading || !hero) return;
-  clearTimeout(workPanelCloseTimer);
   clearTimeout(workPanelLoadTimer);
   lastWorkTrigger = trigger;
   heading.textContent = card.dataset.workTitle || 'Selected work';
@@ -6711,14 +6701,9 @@ function hideHomeWorkPanel() {
   backdrop.classList.remove('is-open');
   panel.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('work-panel-open');
-  const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 300;
-  workPanelCloseTimer = window.setTimeout(() => {
-    if (!panel.classList.contains('is-open')) {
-      content.insertBefore(homeWorkPanelHero, frame);
-      setHomeWorkPanelFrame(frame, 'about:blank');
-      backdrop.hidden = true;
-    }
-  }, delay);
+  content.insertBefore(homeWorkPanelHero, frame);
+  setHomeWorkPanelFrame(frame, 'about:blank');
+  backdrop.hidden = true;
   if (lastWorkTrigger instanceof HTMLElement) lastWorkTrigger.focus({ preventScroll: true });
 }
 function openWorkPanel(url, title, trigger) {
