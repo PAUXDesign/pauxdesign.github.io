@@ -74,7 +74,8 @@
 }
 </script>
 
-<link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Manrope:wght@300;400;500;600;700&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Manrope:wght@300;400;500;600;700&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Manrope:wght@300;400;500;600;700&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="./contact-card.css">
 <link rel="stylesheet" href="./nav-dropdown.css">
 <script defer src="./nav-dropdown.js"></script>
@@ -2286,13 +2287,13 @@ h1 em { font-style: italic; color: var(--accent); font-weight: 600; }
   transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .wcard:hover .wthumb { opacity: 1; transform: scale(1.02); }
-.wthumb.t1 { background-image: url('Public/Images/card.jpeg'); }
-.wthumb.t2 { background-image: url('Public/Images/mila-card.jpeg'); 
+.wthumb.t1 { background-image: url('Public/Images/case-studies/card.webp'); }
+.wthumb.t2 { background-image: url('Public/Images/case-studies/mila-card.webp');
   background-size: 100% 100%;
   background-position: center;
   background-repeat: no-repeat;
 }
-.wthumb.t3 { background-image: url('Public/Images/Joblink-card.jpeg'); }
+.wthumb.t3 { background-image: url('Public/Images/case-studies/Joblink-card.webp'); }
 
 
 /* ─── FAQ ─── */
@@ -3205,6 +3206,10 @@ body {
   min-height: 0;
   overflow: auto;
 }
+.figma-section-frame.hero[data-user-height="true"] {
+  justify-content: flex-start;
+  justify-content: safe center;
+}
 .figma-frame-surface {
   position: relative;
   box-sizing: border-box;
@@ -3508,7 +3513,47 @@ body {
 @container (max-width: 760px) {
   .figma-section-frame.hero .container h1 { width: 100%; }
   .figma-section-frame.hero .hero-sub { max-width: 100%; }
-  .hero-sticky-notes { display: none; }
+}
+@media (min-width: 901px) {
+  @container (max-width: 1024px) {
+    .figma-section-frame.hero .hero-copy {
+      min-height: 0;
+      padding: clamp(20px, 4cqw, 32px);
+    }
+    .figma-section-frame.hero .container h1 {
+      font-size: clamp(26px, 5cqw, 56px);
+    }
+    .figma-section-frame.hero .hero-sub { max-width: 100%; }
+    .hero-copy > .hero-badge { order: 0; }
+    .hero-copy > .hero-title-wrap { order: 1; }
+    .hero-copy > .hero-sub { order: 2; }
+    .hero-copy > .hero-sticky-notes {
+      position: relative;
+      top: auto;
+      right: auto;
+      order: 3;
+      display: grid;
+      width: 100%;
+      height: auto;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      margin: 12px 0 24px;
+    }
+    .hero-sticky-note {
+      position: relative;
+      top: auto;
+      left: auto;
+      justify-self: center;
+      width: calc(100% - 40px);
+      min-height: 112px;
+      padding: 14px 16px;
+    }
+    .hero-copy > .hero-actions {
+      order: 5;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+  }
 }
 #work .work-intro-card {
   display: block;
@@ -3587,12 +3632,12 @@ body {
 #work .work-featured .wthumb.t4 {
   background-size: 0 0;
 }
-#work .work-featured .wthumb.t1 { background-image: url('Public/Images/work-cards/enterprise.png'); }
+#work .work-featured .wthumb.t1 { background-image: url('Public/Images/case-studies/enterprise.webp'); }
 #work .work-featured .wthumb.t2,
 #work .work-featured .wthumb.t3 {
   background-image: none;
 }
-#work .work-featured .wthumb.t4 { background-image: url('Public/Images/rover.png'); }
+#work .work-featured .wthumb.t4 { background-image: url('Public/Images/case-studies/rover.webp'); }
 #work .work-featured .wthumb.t1::before,
 #work .work-featured .wthumb.t1::after,
 #work .work-featured .wthumb.t4::before,
@@ -3618,8 +3663,8 @@ body {
   inset: 88px 5% 0 47%;
   transform: rotate(4deg);
 }
-#work .work-featured .wthumb.t1::after { background-image: url('Public/Images/enterprise-dashboard-layers.png'); }
-#work .work-featured .wthumb.t4::after { background-image: url('Public/Images/rover-search.png'); }
+#work .work-featured .wthumb.t1::after { background-image: url('Public/Images/case-studies/enterprise-dashboard-layers.webp'); }
+#work .work-featured .wthumb.t4::after { background-image: url('Public/Images/case-studies/rover-search.webp'); }
 #work .work-featured .wthumb img {
   position: absolute;
   width: auto;
@@ -4198,8 +4243,7 @@ body {
   grid-template-rows: minmax(0, 1fr);
   align-content: stretch;
   align-items: start;
-  gap: 0 22px;
-  height: 100%;
+  gap: 32px 36px;
   margin: 0;
   padding: 36px 12px 0;
   box-sizing: border-box;
@@ -4314,7 +4358,7 @@ body {
   }
   #about .about-how-steps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, auto);
   }
   #about .about-how-step:nth-child(1) { grid-column: 1; grid-row: 1; }
   #about .about-how-step:nth-child(2) { grid-column: 2; grid-row: 1; }
@@ -4350,7 +4394,7 @@ body {
   }
   #about .about-how-steps {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(4, auto);
     padding: 34px 10px 0;
   }
   #about .about-how-step:nth-child(1) { grid-column: 1; grid-row: 1; }
@@ -4846,7 +4890,9 @@ body.work-panel-open {
 .work-panel-content.is-loading .work-panel-loading {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
 }
+.work-panel-loading a { color: inherit; }
 .work-panel-frame {
   display: block;
   width: 100%;
@@ -5449,8 +5495,8 @@ body.work-panel-open {
             <p class="wc-desc">A personalized learning experience powered by AI. - Data Hatch </p>
           </div>
           <div class="wthumb t2" role="img" aria-label="Mila AI app preview">
-            <img src="Public/Images/work-cards/mila-one.png" alt="">
-            <img src="Public/Images/work-cards/mila-two.png" alt="">
+            <img src="Public/Images/case-studies/mila-one.webp" alt="" loading="lazy" decoding="async">
+            <img src="Public/Images/case-studies/mila-two.webp" alt="" loading="lazy" decoding="async">
           </div>
       </div>
       <div class="wcard reveal-scale" data-work-url="/work/joblink/index.html" data-work-title="JobLink — Multi-Profile Job Search" role="button" tabindex="0" aria-label="Open case study: JobLink — Multi-Profile Job Search">
@@ -5460,8 +5506,8 @@ body.work-panel-open {
             <p class="wc-desc">A smarter way to find the right opportunities.</p>
           </div>
           <div class="wthumb t3" role="img" aria-label="JobLink app preview">
-            <img src="Public/Images/work-cards/joblink-profile.png" alt="">
-            <img src="Public/Images/work-cards/joblink-home.png" alt="">
+            <img src="Public/Images/case-studies/joblink-profile.webp" alt="" loading="lazy" decoding="async">
+            <img src="Public/Images/case-studies/joblink-home.webp" alt="" loading="lazy" decoding="async">
           </div>
       </div>
       <div class="wcard reveal-scale" data-work-url="/work/rover/index.html" data-work-title="Rover.com — Pet Care Marketplace Redesign" role="button" tabindex="0" aria-label="Open case study: Rover.com — Pet Care Marketplace Redesign">
@@ -6599,6 +6645,16 @@ const homeAssetBase = new URL('.', document.baseURI);
 document.querySelectorAll('img[src]').forEach((image) => {
   image.src = new URL(image.getAttribute('src'), homeAssetBase).href;
 });
+function showWorkPanelError() {
+  const loading = document.getElementById('workPanelLoading');
+  if (!loading) return;
+  const link = document.createElement('a');
+  link.href = workPanelFrameUrl;
+  link.textContent = 'Open the case study directly';
+  const message = document.createElement('div');
+  message.append('Unable to load the case study here. ', link);
+  loading.replaceChildren(message);
+}
 function syncWorkPanelDetails() {
   const frame = document.getElementById('workPanelFrame');
   const hero = homeWorkPanelHero;
@@ -6612,7 +6668,7 @@ function syncWorkPanelDetails() {
   if (!caseHero || !meta || !toggle) {
     console.error('Unable to load the case study details in the overlay.');
     clearTimeout(workPanelLoadTimer);
-    loading.textContent = 'Unable to load the case study. Please try again.';
+    showWorkPanelError();
     return;
   }
   if (!hero.querySelector('.work-panel-info')) {
@@ -6659,6 +6715,7 @@ function showHomeWorkPanel(card, trigger = card) {
   content.insertBefore(hero, frame);
   hero.replaceChildren(...Array.from(card.children, (child) => child.cloneNode(true)));
   hero.querySelectorAll('img[src]').forEach((image) => {
+    image.loading = 'eager';
     image.src = new URL(image.getAttribute('src'), homeAssetBase).href;
   });
   panel.style.setProperty('--work-panel-tone', `var(--work-tone-${homeWorkPanelCards.indexOf(card) + 1})`);
@@ -6684,7 +6741,7 @@ function showHomeWorkPanel(card, trigger = card) {
   } else {
     workPanelLoadTimer = window.setTimeout(() => {
       console.error('Timed out loading the case study.');
-      loading.textContent = 'Unable to load the case study. Please try again.';
+      showWorkPanelError();
     }, 15000);
     if (workPanelFrameUrl === frameUrl) setHomeWorkPanelFrame(frame, 'about:blank');
     setHomeWorkPanelFrame(frame, frameUrl);
