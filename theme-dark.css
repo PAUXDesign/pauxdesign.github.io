@@ -147,6 +147,18 @@
     .cs-bench-table td, .cs-table td, .cs-heuristic-item, .cs-ab-verdict) { color: var(--mid); }
   .case-study .cs-table td:first-child { color: var(--dark); }
   .case-study .cs-table { background: #211f31; }
+  .case-study .cs-feature-card {
+    background: var(--case-surface);
+    border-color: var(--border2);
+  }
+  .case-study .cs-feature-card h4 { color: var(--dark); }
+  .case-study .cs-feature-card p { color: var(--mid); }
+  .case-study .cs-method-tag {
+    background: var(--bg-accent);
+    border-color: var(--border2);
+    color: var(--accent);
+  }
+  .case-study .cs-method-tag-dot { background: var(--accent); }
   .case-study :is(.cs-quote-user, .cs-tree-task, .cs-note,
     .cs-img-block-caption, .cs-img-grid-caption) { background: #302b48; }
   .case-study :is(.cs-table tbody tr:hover td, .cs-table .highlight-row td) {
