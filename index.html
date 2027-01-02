@@ -4872,27 +4872,6 @@ body.work-panel-open {
   visibility: hidden;
   pointer-events: none;
 }
-.work-panel-loading {
-  position: absolute;
-  z-index: 2;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  background: var(--work-panel-tone, var(--work-tone-1));
-  color: #fff;
-  font: 500 14px/1.5 var(--font-sans);
-  text-align: center;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-.work-panel-content.is-loading .work-panel-loading {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-}
-.work-panel-loading a { color: inherit; }
 .work-panel-frame {
   display: block;
   width: 100%;
@@ -4902,10 +4881,6 @@ body.work-panel-open {
   border: 0;
   background: var(--bg);
   opacity: 1;
-}
-.work-panel-content.is-loading .work-panel-frame {
-  opacity: 0;
-  pointer-events: none;
 }
 @media (hover: hover) and (pointer: fine) {
   html.has-paux-cursor.is-in-home #page-home,
@@ -5108,7 +5083,6 @@ body.work-panel-open {
   .work-panel,
   .work-panel-backdrop,
   .work-panel-frame,
-  .work-panel-loading,
   .user-reaction-trigger,
   .user-reaction-icon,
   .user-reaction-tooltip {
@@ -6026,7 +6000,6 @@ body.work-panel-open {
   </div>
   <div class="work-panel-content" id="workPanelContent">
     <div class="work-panel-hero" id="workPanelHero"></div>
-    <div class="work-panel-loading" id="workPanelLoading" role="status">Loading case study...</div>
     <iframe class="work-panel-frame" id="workPanelFrame" title="Case study details" src="about:blank"></iframe>
   </div>
 </aside>
@@ -6611,7 +6584,6 @@ function initFigmaSections() {
   });
   window.addEventListener('message', (event) => {
     if (event.source !== panelFrame?.contentWindow || event.origin !== window.location.origin) return;
-    if (event.data?.type === 'paux-case-study-ready') syncWorkPanelDetails();
     if (event.data?.type === 'paux-case-study-close') closeWorkPanel();
   });
   panelHero?.addEventListener('click', (event) => {
@@ -6639,28 +6611,18 @@ function initFigmaSections() {
 let lastWorkTrigger = null;
 let workPanelLoadTimer;
 let workPanelFrameUrl = 'about:blank';
+let workPanelOpening = false;
 const homeWorkPanelCards = [...document.querySelectorAll('#work .wcard[data-work-url]')];
 const homeWorkPanelHero = document.getElementById('workPanelHero');
 const homeAssetBase = new URL('.', document.baseURI);
 document.querySelectorAll('img[src]').forEach((image) => {
   image.src = new URL(image.getAttribute('src'), homeAssetBase).href;
 });
-function showWorkPanelError() {
-  const loading = document.getElementById('workPanelLoading');
-  if (!loading) return;
-  const link = document.createElement('a');
-  link.href = workPanelFrameUrl;
-  link.textContent = 'Open the case study directly';
-  const message = document.createElement('div');
-  message.append('Unable to load the case study here. ', link);
-  loading.replaceChildren(message);
-}
 function syncWorkPanelDetails() {
   const frame = document.getElementById('workPanelFrame');
   const hero = homeWorkPanelHero;
   const content = document.getElementById('workPanelContent');
-  const loading = document.getElementById('workPanelLoading');
-  if (!frame || !hero || !content || !loading || workPanelFrameUrl === 'about:blank') return;
+  if (!frame || !hero || !content || workPanelFrameUrl === 'about:blank') return;
   if (frame.contentDocument?.URL.split('#')[0] !== workPanelFrameUrl) return;
   const caseHero = frame.contentDocument?.querySelector('.cs-hero');
   const meta = caseHero?.querySelector('.cs-meta');
@@ -6668,7 +6630,7 @@ function syncWorkPanelDetails() {
   if (!caseHero || !meta || !toggle) {
     console.error('Unable to load the case study details in the overlay.');
     clearTimeout(workPanelLoadTimer);
-    showWorkPanelError();
+    window.location.assign(workPanelFrameUrl);
     return;
   }
   if (!hero.querySelector('.work-panel-info')) {
@@ -6683,7 +6645,17 @@ function syncWorkPanelDetails() {
   }
   clearTimeout(workPanelLoadTimer);
   frame.inert = false;
-  content.classList.remove('is-loading');
+  if (!workPanelOpening) return;
+  const panel = document.getElementById('workPanel');
+  const backdrop = document.getElementById('workPanelBackdrop');
+  if (!panel || !backdrop) return;
+  backdrop.hidden = false;
+  document.body.classList.add('work-panel-open');
+  panel.setAttribute('aria-hidden', 'false');
+  backdrop.classList.add('is-open');
+  panel.classList.add('is-open');
+  workPanelOpening = false;
+  document.getElementById('workPanelClose')?.focus({ preventScroll: true });
 }
 function setHomeWorkPanelFrame(frame, url) {
   if (workPanelFrameUrl === url) return;
@@ -6706,10 +6678,10 @@ function showHomeWorkPanel(card, trigger = card) {
   const frame = document.getElementById('workPanelFrame');
   const heading = document.getElementById('workPanelTitle');
   const content = document.getElementById('workPanelContent');
-  const loading = document.getElementById('workPanelLoading');
   const hero = homeWorkPanelHero;
-  if (!panel || !backdrop || !frame || !heading || !content || !loading || !hero) return;
+  if (!panel || !backdrop || !frame || !heading || !content || !hero) return;
   clearTimeout(workPanelLoadTimer);
+  workPanelOpening = true;
   lastWorkTrigger = trigger;
   heading.textContent = card.dataset.workTitle || 'Selected work';
   content.insertBefore(hero, frame);
@@ -6725,23 +6697,15 @@ function showHomeWorkPanel(card, trigger = card) {
   const heroThumb = hero.querySelector('.wthumb');
   if (sourceThumb && heroThumb) heroThumb.style.backgroundImage = getComputedStyle(sourceThumb).backgroundImage;
   content.scrollTop = 0;
-  loading.textContent = 'Loading case study...';
-  content.classList.add('is-loading');
   frame.inert = true;
   const frameUrl = new URL(card.dataset.workUrl.replace(/^\//, ''), homeAssetBase).href;
-  backdrop.hidden = false;
-  document.body.classList.add('work-panel-open');
-  panel.setAttribute('aria-hidden', 'false');
-  backdrop.classList.add('is-open');
-  panel.classList.add('is-open');
-  document.getElementById('workPanelClose')?.focus({ preventScroll: true });
   if (workPanelFrameUrl === frameUrl && frame.contentDocument?.querySelector('.cs-hero')) {
     frame.contentWindow.scrollTo({ top: 0, behavior: 'instant' });
     syncWorkPanelDetails();
   } else {
     workPanelLoadTimer = window.setTimeout(() => {
       console.error('Timed out loading the case study.');
-      showWorkPanelError();
+      window.location.assign(workPanelFrameUrl);
     }, 15000);
     if (workPanelFrameUrl === frameUrl) setHomeWorkPanelFrame(frame, 'about:blank');
     setHomeWorkPanelFrame(frame, frameUrl);
@@ -6752,8 +6716,9 @@ function hideHomeWorkPanel() {
   const backdrop = document.getElementById('workPanelBackdrop');
   const frame = document.getElementById('workPanelFrame');
   const content = document.getElementById('workPanelContent');
-  if (!panel || !backdrop || !frame || !content || !homeWorkPanelHero || !panel.classList.contains('is-open')) return;
+  if (!panel || !backdrop || !frame || !content || !homeWorkPanelHero || (!panel.classList.contains('is-open') && !workPanelOpening)) return;
   clearTimeout(workPanelLoadTimer);
+  workPanelOpening = false;
   panel.classList.remove('is-open');
   backdrop.classList.remove('is-open');
   panel.setAttribute('aria-hidden', 'true');
